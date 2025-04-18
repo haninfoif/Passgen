@@ -17,7 +17,16 @@ constexpr size_t default_pass_length{ 7 };
 struct RunningOptions {
   size_t pass_length{ default_pass_length };  //!< Password length.
   bool show_password_strength{ false };
-  // TODO: Add the groups selected here!
+  bool has_lower{ false };
+  bool has_upper{ false };
+  bool has_digits{ false };
+  bool has_logograms{ false };
+  bool has_punctuation{ false };
+  bool has_quotes{ false };
+  bool has_slashes{ false };
+  bool has_math{ false };
+  bool has_braces{ false };
+  bool has_all_groups{ false };
 };
 
 /// Show help screen and error message
@@ -58,20 +67,35 @@ void validate_arguments(int argc, char* argv[], RunningOptions& run_options) {
 
   for(int ct{0}; ct < argc ; ++ct){ //Scan the inputed array
     //If to verify "--help" e "-h"
-    if (strcmp(argv[ct], "--help") == 0 || strcmp(argv[ct], "-h") == 0){
+    if (strcmp(argv[ct], "--help") == 0 || strcmp(argv[ct], "-h") == 0){ //strcmp returns 0 if strings are equal
       usage();
     }
     
     //If that determines the lenght of the password
     if (strcmp(argv[ct], "--len") == 0){ //Find the call "--len" or "-l" on the input
-      run_options.pass_length = std::stoul(argv[ct + 1]); //convert the next input to unsigned long and set it as pass.length
-      //WARNING PRA HANIEL: aqui ta faltando verificar se a próxima entrada depois de --len é um número (unsigned int). Eu to mandando converter mas não to verificando se é convertível antes.
+
+      if (++ct >= argc) { //if the next argument is greater than the count of arguments
+        std::cerr << "Missing value\n"; //n sei se tem uma frase melhor, vamo vendo
+        exit(1); //ends the program
+      }
+
+      const char* nextArgument{ argv[ct] };
+
+      //nextArgument is the first element of the array (because a string is an array of chars), nextArgument + strlen(nextArgument) is the element just past the last element of the array, and ::isdigit is a predicate that will verify if all chars are digits
+      if(!std::all_of(nextArgument, nextArgument + strlen(nextArgument), ::isdigit)) { //if not all chars are digits
+        std::cerr << "Invalid value. Not all characters are numbers.\n";
+        exit(1);
+      }
+
+      run_options.pass_length = std::stoul(argv[ct]); //convert the next input to unsigned long and set it as pass.length
 
     }
 
     //If that verify if the lower characters option will be activated
     if (strcmp(argv[ct], "--lower") == 0 || strcmp(argv[ct], "-l") == 0){
       bools.push_back(true); //push true value to the vector of bools in case the user want lower digits in the password
+
+      run_options.has_lower = true; //n sei se isso é necessário
     } else{ bools.push_back(false); } //return false to the vector bools otherwise
 
     //If that verify if the upper characters option will be activated
@@ -90,7 +114,7 @@ void validate_arguments(int argc, char* argv[], RunningOptions& run_options) {
     } else{ bools.push_back(false); } //return false to the vector bools otherwise
 
     //If that verify if the ponctuation characters option will be activated
-    if (strcmp(argv[ct], "--ponctuation") == 0 || strcmp(argv[ct], "-p") == 0){
+    if (strcmp(argv[ct], "--punctuation") == 0 || strcmp(argv[ct], "-p") == 0){
       bools.push_back(true); //push true value to the vector of bools in case the user want lower digits in the password
     } else{ bools.push_back(false); } //return false to the vector bools otherwise
 
