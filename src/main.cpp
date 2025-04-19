@@ -74,12 +74,12 @@ void validate_arguments(int argc, char* argv[], RunningOptions& run_options) {
     //If that determines the lenght of the password
     if (strcmp(argv[ct], "--len") == 0){ //Find the call "--len" or "-l" on the input
 
-      if (++ct >= argc) { //if the next argument is greater than the count of arguments
+      if (ct + 1 >= argc) { //if the next argument is greater than the count of arguments
         std::cerr << "Missing value\n"; //n sei se tem uma frase melhor, vamo vendo
         exit(1); //ends the program
       }
 
-      const char* nextArgument{ argv[ct] };
+      const char* nextArgument{ argv[ct + 1] };
 
       //nextArgument is the first element of the array (because a string is an array of chars), nextArgument + strlen(nextArgument) is the element just past the last element of the array, and ::isdigit is a predicate that will verify if all chars are digits
       if(!std::all_of(nextArgument, nextArgument + strlen(nextArgument), ::isdigit)) { //if not all chars are digits
@@ -87,7 +87,7 @@ void validate_arguments(int argc, char* argv[], RunningOptions& run_options) {
         exit(1);
       }
 
-      run_options.pass_length = std::stoul(argv[ct]); //convert the next input to unsigned long and set it as pass.length
+      run_options.pass_length = std::stoul(argv[ct + 1]); //convert the next input to unsigned long and set it as pass.length
 
     }
 
