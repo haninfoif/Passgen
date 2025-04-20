@@ -9,6 +9,7 @@
 #include <string.h>
 #include <stdlib.h> 
 #include <string_view>
+#include <unordered_map>
 
 //== Some default values.
 constexpr size_t default_pass_length{ 7 };
@@ -27,6 +28,33 @@ struct RunningOptions {
   bool has_math{ false };
   bool has_braces{ false };
   bool has_all_groups{ false };
+};
+
+enum CharGroup : std::uint8_t { //Chargroup to be the index of the array of booleans "bools"
+  LOWER = 0,   //!< a-z
+  UPPER,       //!< A-Z
+  DIGITS,      //!< 0-9
+  LOGOGRAMS,   //!< # $ % \* @ ^ ` ~
+  PUNCTUATION, //!< . , ; :
+  QUOTES,      //!< " '
+  SLASHES,     //!< \ / | \_ -
+  MATH,        //!< < > \* + ! ? =
+  BRACES,      //!< } { ] [ ) (
+  ALL,         //!< All groups above.
+};
+
+//creating a dictionary to associate flags with enum items
+const std::unordered_map<std::string, CharGroup> flags_with_their_items = { //strings will be the key, CharGroup (the enum) is the type of the items in enum CharGroup. also, this is const bc it's not supposed to change. the flags will alway be the same
+  {"--lower", LOWER}, {"-l", LOWER},
+  {"--upper", UPPER}, {"-u", UPPER},
+  {"--digits", DIGITS}, {"-d", DIGITS},
+  {"--logograms", LOGOGRAMS}, {"-o", LOGOGRAMS},
+  {"--punctuation", PUNCTUATION}, {"-p", PUNCTUATION},
+  {"--quotes", QUOTES}, {"-q", QUOTES},
+  {"--slashes", SLASHES}, {"-s", SLASHES},
+  {"--math", MATH}, {"-m", MATH},
+  {"--braces", BRACES}, {"-b", BRACES},
+  {"--all-groups", ALL}, {"-a", ALL}
 };
 
 /// Show help screen and error message
@@ -50,22 +78,15 @@ void usage(std::string_view msg = "") {
 
 /// Validates and parses the command line arguments
 void validate_arguments(int argc, char* argv[], RunningOptions& run_options) {
-  std::vector<bool> bools;
-
-  enum CharGroup : std::uint8_t { //Chargroup to be the index of the array of booleans "bools"
-    LOWER = 0,   //!< a-z
-    UPPER,       //!< A-Z
-    DIGITS,      //!< 0-9
-    LOGOGRAMS,   //!< # $ % \* @ ^ ` ~
-    PUNCTUATION, //!< . , ; :
-    QUOTES,      //!< " '
-    SLASHES,     //!< \ / | \_ -
-    MATH,        //!< < > \* + ! ? =
-    BRACES,      //!< } { ] [ ) (
-    ALL,         //!< All groups above.
-  };
+  std::vector<bool> bools(ALL + 1, false); //ALL equals 9 at enum CharGroup, and sums 1 bc LOWER equals 0. that is, the vector has 10 indexes. we start all items with false value.
 
   for(int ct{0}; ct < argc ; ++ct){ //Scan the inputed array
+    auto it { flags_with_their_items.find(argv[ct]) }; //find the key argv[ct] in flags...items, which is, i.e., "--lower"
+    if (it != flags_with_their_items.end()) { //.find() returns .end() if nothing is found with that flag
+      CharGroup selected_group { it -> second }; //-> second returns the value of the dictionary (it has two items, the key and the value. i.e., the key is "--lower" and the value is "LOWER")
+      bools[selected_group] = true; //the selected group is true, the others are false
+    }
+
     //If to verify "--help" e "-h"
     if (strcmp(argv[ct], "--help") == 0 || strcmp(argv[ct], "-h") == 0){ //strcmp returns 0 if strings are equal
       usage();
@@ -88,64 +109,6 @@ void validate_arguments(int argc, char* argv[], RunningOptions& run_options) {
       }
 
       run_options.pass_length = std::stoul(argv[ct + 1]); //convert the next input to unsigned long and set it as pass.length
-
-    }
-
-    //If that verify if the lower characters option will be activated
-    if (strcmp(argv[ct], "--lower") == 0 || strcmp(argv[ct], "-l") == 0){
-      bools.push_back(true); //push true value to the vector of bools in case the user want lower digits in the password
-
-      run_options.has_lower = true; //n sei se isso é necessário
-    } else{ bools.push_back(false); } //return false to the vector bools otherwise
-
-    //If that verify if the upper characters option will be activated
-    if (strcmp(argv[ct], "--upper") == 0 || strcmp(argv[ct], "-u") == 0){
-      bools.push_back(true); //push true value to the vector of bools in case the user want lower digits in the password
-    } else{ bools.push_back(false); } //return false to the vector bools otherwise
-
-    //If that verify if the digits characters option will be activated
-    if (strcmp(argv[ct], "--digits") == 0 || strcmp(argv[ct], "-d") == 0){
-      bools.push_back(true); //push true value to the vector of bools in case the user want lower digits in the password
-    } else{ bools.push_back(false); } //return false to the vector bools otherwise
-    
-    //If that verify if the logograms characters option will be activated
-    if (strcmp(argv[ct], "--logograms") == 0 || strcmp(argv[ct], "-o") == 0){
-      bools.push_back(true); //push true value to the vector of bools in case the user want lower digits in the password
-    } else{ bools.push_back(false); } //return false to the vector bools otherwise
-
-    //If that verify if the ponctuation characters option will be activated
-    if (strcmp(argv[ct], "--punctuation") == 0 || strcmp(argv[ct], "-p") == 0){
-      bools.push_back(true); //push true value to the vector of bools in case the user want lower digits in the password
-    } else{ bools.push_back(false); } //return false to the vector bools otherwise
-
-    //If that verify if the quote characters option will be activated
-    if (strcmp(argv[ct], "--quotes") == 0 || strcmp(argv[ct], "-q") == 0){
-      bools.push_back(true); //push true value to the vector of bools in case the user want lower digits in the password
-    } else{ bools.push_back(false); } //return false to the vector bools otherwise
-
-    //If that verify if the slashes characters option will be activated
-    if (strcmp(argv[ct], "--slashes") == 0 || strcmp(argv[ct], "-s") == 0){
-      bools.push_back(true); //push true value to the vector of bools in case the user want lower digits in the password
-    } else{ bools.push_back(false); } //return false to the vector bools otherwise
-    
-    //If that verify if the math characters option will be activated
-    if (strcmp(argv[ct], "--math") == 0 || strcmp(argv[ct], "-m") == 0){
-      bools.push_back(true); //push true value to the vector of bools in case the user want lower digits in the password
-    } else{ bools.push_back(false); } //return false to the vector bools otherwise
-
-    //If that verify if the braces characters option will be activated
-    if (strcmp(argv[ct], "--braces") == 0 || strcmp(argv[ct], "-b") == 0){
-      bools.push_back(true); //push true value to the vector of bools in case the user want lower digits in the password
-    } else{ bools.push_back(false); } //return false to the vector bools otherwise
-
-    //If that verify if the all group characters option will be activated
-    if (strcmp(argv[ct], "--all-groups") == 0 || strcmp(argv[ct], "-a") == 0){
-      bools.push_back(true); //push true value to the vector of bools in case the user want lower digits in the password
-    } else{ bools.push_back(false); } //return false to the vector bools otherwise
-
-    //If that verify if the user asked for the strenght of the password
-    if (strcmp(argv[ct], "--strenght") == 0 || strcmp(argv[ct], "-t") == 0){
-      
     }
 }
 }
@@ -165,8 +128,6 @@ std::string password_quality(std::string_view password) {
 int main(int argc, char* argv[]) {
 
   RunningOptions run_options;  // Stores incoming arguments.
-
-  
 
   // (1) Validate command line arguments.
   std::cout << "Welcome to passgen v 1.0, © DIMAp 2025\n\n";
