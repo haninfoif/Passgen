@@ -62,7 +62,7 @@ const std::unordered_map<std::string, CharGroup> flags_with_their_items = { //st
   };
 
   //creating a dictionary to associate enum itens with the characters they have
-const std::unordered_map<CharGroup, std::string> items_with_their_characters = {
+/*PERGUNTAR A SELAN SE EU POSO TIRAR ESSE CONST*/ std::unordered_map<CharGroup, std::string> items_with_their_characters = {
     {LOWER, "abcdefghijklmnopqrstuvwxyz"},
     {UPPER, "ABCDEFGHIJKLMNOPQRSTUVWXYZ"},
     {DIGITS, "0123456789"},
@@ -93,9 +93,10 @@ void usage(std::string_view msg = "") {
     std::cout << "-h, --help         Show this help screen." << std::endl;
   }
 
+  std::vector<bool> bools(ALL + 1, false); //ALL equals 9 at enum CharGroup, and sums 1 bc LOWER equals 0. that is, the vector has 10 indexes. we start all items with false value.
   /// Validates and parses the command line arguments
 void validate_arguments(int argc, char* argv[], RunningOptions& run_options) {
-    std::vector<bool> bools(ALL + 1, false); //ALL equals 9 at enum CharGroup, and sums 1 bc LOWER equals 0. that is, the vector has 10 indexes. we start all items with false value.
+
     for(int ct{0}; ct < argc ; ++ct){ //Scan the inputed array
       auto it { flags_with_their_items.find(argv[ct]) }; //find the key argv[ct] in flags...items, which is, i.e., "--lower"
       if (it != flags_with_their_items.end()) { //.find() returns .end() if nothing is found with that flag
@@ -114,6 +115,8 @@ void validate_arguments(int argc, char* argv[], RunningOptions& run_options) {
           case BRACES: run_options.has_braces = true; break;
           case ALL: run_options.has_all_groups = true; break;
         }
+
+
       }
   
       //If to verify "--help" e "-h"
@@ -172,67 +175,74 @@ void validate_arguments(int argc, char* argv[], RunningOptions& run_options) {
   };
   }
   
-  std::string including_characters(const RunningOptions& run_options) {
-    std::string characters_included = ""; //string where all characters that are eligible to be used in the password will be stored
-  
-    if (run_options.has_all_groups) {
-          //& is here bc will allow the loop to access items...characters directly, not creating a copy
-      for (const auto& items : items_with_their_characters) { //for all the items in the dictionary items...characters
-  
-        //CURIOSIDADE PRA THEO E VAMOS DECIDIR SE FAZEMOS ISSO OU NAO
-        //esse loop acima eh a mesma coisa que
-          //for (auto it = items_with_their_characters.begin(); it != items_with_their_characters.end(); ++it)
-        //porém esse auto it seria um ponteiro. está apontando para o inicio do dicionario. ai ficaria
-         //characters_included += it->second
-       //que nem daquela vez lá em cima. acho melhor fazermos só de uma forma. 
-  
-        characters_included += items.second; //items is an object, not a pointer, so we use .
-      }    
-    } else {
-      if (run_options.has_lower) {
-        characters_included += items_with_their_characters.at(LOWER); //.at(key) returns the value of the key. it is safer than [key] 
-      }
-      if (run_options.has_upper) {
-        characters_included += items_with_their_characters.at(UPPER);
-      }
-      if (run_options.has_digits) {
-        characters_included += items_with_their_characters.at(DIGITS);
-      }
-      if (run_options.has_logograms) {
-        characters_included += items_with_their_characters.at(LOGOGRAMS);
-      }
-      if (run_options.has_punctuation) {
-        characters_included += items_with_their_characters.at(PUNCTUATION);
-      }
-      if (run_options.has_quotes) {
-        characters_included += items_with_their_characters.at(QUOTES);
-      }
-      if (run_options.has_slashes) {
-        characters_included += items_with_their_characters.at(SLASHES);
-      }
-      if (run_options.has_math) {
-        characters_included += items_with_their_characters.at(MATH);
-      }
-      if (run_options.has_braces) {
-        characters_included += items_with_their_characters.at(BRACES);
-      }
+  std::string generate_password(RunningOptions& run_options) {
+    if (LOWER == true && UPPER == true && DIGITS == true && LOGOGRAMS == true && PUNCTUATION == true && QUOTES == true && SLASHES == true && MATH == true && BRACES == true){ //if all are true, turn all into false and set "has_all_groups" to true
+      run_options.has_lower = false;
+      run_options.has_upper = false; 
+      run_options.has_digits = false; 
+      run_options.has_logograms = false; 
+      run_options.has_punctuation = false; 
+      run_options.has_quotes = false; 
+      run_options.has_slashes = false; 
+      run_options.has_math = false;
+      run_options.has_braces = false; 
+      run_options.has_all_groups = true;
     }
-  
-    return characters_included;
+
+    //random seeds generator to be used as parameter of the shuffle function
+    std::random_device rd;
+    std::mt19937 g(rd());
+
+    if (run_options.has_all_groups) { //shuffle all the groups if has_all_groups is true
+      std::shuffle(items_with_their_characters.at(LOWER).begin(), items_with_their_characters.at(LOWER).end(), g);
+      std::shuffle(items_with_their_characters.at(UPPER).begin(), items_with_their_characters.at(UPPER).end(), g);
+      std::shuffle(items_with_their_characters.at(DIGITS).begin(), items_with_their_characters.at(DIGITS).end(), g);
+      std::shuffle(items_with_their_characters.at(LOGOGRAMS).begin(), items_with_their_characters.at(LOGOGRAMS).end(), g);
+      std::shuffle(items_with_their_characters.at(PUNCTUATION).begin(), items_with_their_characters.at(PUNCTUATION).end(), g);
+      std::shuffle(items_with_their_characters.at(QUOTES).begin(), items_with_their_characters.at(QUOTES).end(), g);
+      std::shuffle(items_with_their_characters.at(SLASHES).begin(), items_with_their_characters.at(SLASHES).end(), g);
+      std::shuffle(items_with_their_characters.at(MATH).begin(), items_with_their_characters.at(MATH).end(), g);
+      std::shuffle(items_with_their_characters.at(BRACES).begin(), items_with_their_characters.at(BRACES).end(), g);
+
+
+} else {
+  //shuffle lower group if has_lower is true
+  if (run_options.has_lower) {
+    std::shuffle(items_with_their_characters.at(LOWER).begin(), items_with_their_characters.at(LOWER).end(), g);
   }
-  
-  std::string generate_password(const RunningOptions& run_options) {
-    std::string characters_included = including_characters(run_options);
-    std::cout << "Caracteres finais incluídos: " << characters_included << "\n";
-  
-    //agr fzr o embaralhamento, vai theo confio em vc
-    // TODO 
-     /* - primeiro limitar a quantidade de caracteres da senha pra quantidade que o usuario pediu (e, se ele não pediu, limitar pra 7)
-      - depois selecionar aleatoriamente um caractere disponivel em characters_included pra compor a senha. pode se repetir ou não, isso vai ser aleatório. fazer isso até todos os grupos selecionados serem incluídos
-      - faça daquela forma q o prof sugeriu, do dado e tals, como ta no README.md
-      - se o usuario pediu mais grupos do que quantidade de caracteres, ajustar a quantidade de caracteres que a senha deve ter
-    */
-  
+  //shuffle upper group if has_upper is true
+  if (run_options.has_upper) {
+    std::shuffle(items_with_their_characters.at(UPPER).begin(), items_with_their_characters.at(UPPER).end(), g);
+  }
+  //shuffle lower digitsif has_digits is true
+  if (run_options.has_digits) {
+    std::shuffle(items_with_their_characters.at(DIGITS).begin(), items_with_their_characters.at(DIGITS).end(), g);
+  }
+  //shuffle digits group if has_digits is true
+  if (run_options.has_logograms) {
+    std::shuffle(items_with_their_characters.at(LOGOGRAMS).begin(), items_with_their_characters.at(LOGOGRAMS).end(), g);
+  }
+  //shuffle punctuation group if has_puntuation is true
+  if (run_options.has_punctuation) {
+    std::shuffle(items_with_their_characters.at(PUNCTUATION).begin(), items_with_their_characters.at(PUNCTUATION).end(), g);
+  }
+  //shuffle quotes group if has_quotes is true
+  if (run_options.has_quotes) {
+    std::shuffle(items_with_their_characters.at(QUOTES).begin(), items_with_their_characters.at(QUOTES).end(), g);
+  }
+  //shuffle slashes group if has_slashes is true
+  if (run_options.has_slashes) {
+    std::shuffle(items_with_their_characters.at(SLASHES).begin(), items_with_their_characters.at(SLASHES).end(), g);
+  }
+  //shuffle math group if has_math is true
+  if (run_options.has_math) {
+    std::shuffle(items_with_their_characters.at(MATH).begin(), items_with_their_characters.at(MATH).end(), g);
+  }
+  //shuffle braces group if has_braces is true
+  if (run_options.has_braces) {
+    std::shuffle(items_with_their_characters.at(BRACES).begin(), items_with_their_characters.at(BRACES).end(), g);
+  }
+} 
     size_t pass_length = run_options.pass_length;
   
     size_t groups_the_user_want = 0;
@@ -251,6 +261,12 @@ void validate_arguments(int argc, char* argv[], RunningOptions& run_options) {
     }
   
     std::string password;
+    for (size_t i = 0; i < pass_length; i++){
+      if (bools[i]){
+        items_with_their_characters;
+      }
+    }
+    
     
     return password;
   }

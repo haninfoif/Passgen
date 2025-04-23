@@ -17,5 +17,10 @@ int main(int argc, char* argv[]) {
     std::cout << ">>> Password strength: " << password_quality(password) << "\n\n";
   }
 
+
+  for (int i = 0; i < 10; ++i) {
+    std::cout << bools[i] << "\n";
+  }
+
   return EXIT_SUCCESS;
 }
