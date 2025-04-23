@@ -96,7 +96,6 @@ void usage(std::string_view msg = "") {
   /// Validates and parses the command line arguments
 void validate_arguments(int argc, char* argv[], RunningOptions& run_options) {
     std::vector<bool> bools(ALL + 1, false); //ALL equals 9 at enum CharGroup, and sums 1 bc LOWER equals 0. that is, the vector has 10 indexes. we start all items with false value.
-  
     for(int ct{0}; ct < argc ; ++ct){ //Scan the inputed array
       auto it { flags_with_their_items.find(argv[ct]) }; //find the key argv[ct] in flags...items, which is, i.e., "--lower"
       if (it != flags_with_their_items.end()) { //.find() returns .end() if nothing is found with that flag
@@ -127,20 +126,50 @@ void validate_arguments(int argc, char* argv[], RunningOptions& run_options) {
   
         if (ct + 1 >= argc) { //if the next argument is greater than the count of arguments
           std::cerr << "Missing value\n"; //n sei se tem uma frase melhor, vamo vendo
-          exit(1); //ends the program
-        }
-  
-        const char* nextArgument{ argv[ct + 1] };
-  
-        //nextArgument is the first element of the array (because a string is an array of chars), nextArgument + strlen(nextArgument) is the element just past the last element of the array, and ::isdigit is a predicate that will verify if all chars are digits
-        if(!std::all_of(nextArgument, nextArgument + strlen(nextArgument), ::isdigit)) { //if not all chars are digits
-          std::cerr << "Invalid value. Not all characters are numbers.\n";
+          usage();
           exit(1);
         }
   
+        const char* nextArgument{ argv[ct + 1] };
+
+        bool valid_number = true;
+
+        //checking if it is a negative number
+        if (nextArgument[0] == '-' && std::all_of(nextArgument + 1, nextArgument + strlen(nextArgument), ::isdigit)) {
+          valid_number = false; 
+        } else {
+          //nextArgument is the first element of the array (because a string is an array of chars), nextArgument + strlen(nextArgument) is the element just past the last element of the array, and ::isdigit is a predicate that will verify if all chars are digits
+          if(!std::all_of(nextArgument, nextArgument + strlen(nextArgument), ::isdigit)) { //if not all chars are digits
+            std::cerr << "Invalid value. Not all characters are numbers.\n";
+            valid_number = false;
+            usage();
+            exit(1);
+          }
+        }
+  
+        if(!valid_number) { //did this bc the program was interpreting '-' as a part of the number and returning the error that was saying it was not a number.
+          std::cerr << "Invalid value. The length needs to be greater than zero.\n";
+          usage();
+          exit(1);
+        }
+        
+        if (std::stoul(argv[ct + 1]) == 0) {
+          std::cerr << "Invalid value. The length needs to be greater than zero.\n";
+          usage();
+          exit(1);
+        }
+
         run_options.pass_length = std::stoul(argv[ct + 1]); //convert the next input to unsigned long and set it as pass.length
-      } //adicionar o de strength
-  }
+        //adicionar o de strength
+
+      } else if (argv[ct][0] == '-') {
+        if (flags_with_their_items.find(argv[ct]) == flags_with_their_items.end()){
+          std::cerr << "You requested an option that is not available.\n";
+          usage();
+          exit(1);
+        }
+      }
+  };
   }
   
   std::string including_characters(const RunningOptions& run_options) {
