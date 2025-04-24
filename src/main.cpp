@@ -21,6 +21,7 @@ int main(int argc, char* argv[]) {
   for (int i = 0; i < 10; ++i) {
     std::cout << bools[i] << "\n";
   }
+  std::cout << items_with_their_characters[0][0];
 
   return EXIT_SUCCESS;
 }

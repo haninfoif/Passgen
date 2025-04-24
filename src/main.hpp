@@ -62,7 +62,7 @@ const std::unordered_map<std::string, CharGroup> flags_with_their_items = { //st
   };
 
   //creating a dictionary to associate enum itens with the characters they have
-/*PERGUNTAR A SELAN SE EU POSO TIRAR ESSE CONST*/ std::unordered_map<CharGroup, std::string> items_with_their_characters = {
+std::unordered_map<std::uint8_t , std::string> items_with_their_characters = {
     {LOWER, "abcdefghijklmnopqrstuvwxyz"},
     {UPPER, "ABCDEFGHIJKLMNOPQRSTUVWXYZ"},
     {DIGITS, "0123456789"},
@@ -262,8 +262,8 @@ void validate_arguments(int argc, char* argv[], RunningOptions& run_options) {
   
     std::string password;
     for (size_t i = 0; i < pass_length; i++){
-      if (bools[i]){
-        items_with_their_characters;
+      if (bools[i%pass_length]){
+        items_with_their_characters[i][i];
       }
     }
     
