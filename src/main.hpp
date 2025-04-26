@@ -87,7 +87,7 @@ void usage(std::string_view msg = "") {
     std::cout << "-q, --quotes       Add letter in [\"']." << std::endl;
     std::cout << "-s, --slashes      Add letter in [\\/|_-]." << std::endl;
     std::cout << "-m, --math         Add letter in [*+!?=]." << std::endl;
-    std::cout << "-b, --braces       Add letter in [{}[]()]." << std::endl;
+    std::cout << "-b, --braces       Add letter in [{}[]()]." << std::endl; 
     std::cout << "-a, --all-groups   Add letter from all the above groups." << std::endl;
     std::cout << "-t, --strength     Show password strength classification." << std::endl;
     std::cout << "-h, --help         Show this help screen." << std::endl;
@@ -115,20 +115,19 @@ void validate_arguments(int argc, char* argv[], RunningOptions& run_options) {
           case BRACES: run_options.has_braces = true; break;
           case ALL: run_options.has_all_groups = true; break;
         }
-
-
       }
   
       //If to verify "--help" e "-h"
       if (strcmp(argv[ct], "--help") == 0 || strcmp(argv[ct], "-h") == 0){ //strcmp returns 0 if strings are equal
         usage();
+        exit(0);
       }
       
       //If that determines the lenght of the password
       if (strcmp(argv[ct], "--len") == 0){ //Find the call "--len" or "-l" on the input
   
         if (ct + 1 >= argc) { //if the next argument is greater than the count of arguments
-          std::cerr << "Missing value\n"; //n sei se tem uma frase melhor, vamo vendo
+          std::cerr << "Missing value\n";
           usage();
           exit(1);
         }
@@ -176,18 +175,6 @@ void validate_arguments(int argc, char* argv[], RunningOptions& run_options) {
   }
   
   std::string generate_password(RunningOptions& run_options) {
-    if (LOWER == true && UPPER == true && DIGITS == true && LOGOGRAMS == true && PUNCTUATION == true && QUOTES == true && SLASHES == true && MATH == true && BRACES == true){ //if all are true, turn all into false and set "has_all_groups" to true
-      run_options.has_lower = false;
-      run_options.has_upper = false; 
-      run_options.has_digits = false; 
-      run_options.has_logograms = false; 
-      run_options.has_punctuation = false; 
-      run_options.has_quotes = false; 
-      run_options.has_slashes = false; 
-      run_options.has_math = false;
-      run_options.has_braces = false; 
-      run_options.has_all_groups = true;
-    }
 
     //random seeds generator to be used as parameter of the shuffle function
     std::random_device rd;
@@ -203,7 +190,9 @@ void validate_arguments(int argc, char* argv[], RunningOptions& run_options) {
       std::shuffle(items_with_their_characters.at(SLASHES).begin(), items_with_their_characters.at(SLASHES).end(), g);
       std::shuffle(items_with_their_characters.at(MATH).begin(), items_with_their_characters.at(MATH).end(), g);
       std::shuffle(items_with_their_characters.at(BRACES).begin(), items_with_their_characters.at(BRACES).end(), g);
-
+      for (size_t i{0}; i < 9; i++){ //turn the array of booleans true
+        bools[i] = true;
+      }
 
 } else {
   //shuffle lower group if has_lower is true
@@ -255,19 +244,36 @@ void validate_arguments(int argc, char* argv[], RunningOptions& run_options) {
     if (run_options.has_slashes) ++groups_the_user_want;
     if (run_options.has_math) ++groups_the_user_want;
     if (run_options.has_braces) ++groups_the_user_want;
-  
-    if (pass_length < groups_the_user_want) {
-      pass_length = groups_the_user_want;
+    if (run_options.has_all_groups){
+      groups_the_user_want = 9;
     }
   
+    if (pass_length < groups_the_user_want) {
+      pass_length = groups_the_user_want; //if the number of groups is higher than pass_length, increase pass_length
+    }
+
+    size_t inc2{0}; //incrementator that will increment the position the character will be catched in groups to the password
     std::string password;
-    for (size_t i = 0; i < pass_length; i++){
-      if (bools[i%pass_length]){
-        items_with_their_characters[i][i];
+    for (size_t i = 0; i < pass_length; i++){ //scan all the positions to place characters 
+      if (password.size() == pass_length){ //finish the loop if the size is ok
+        break;
+      }
+      for (size_t inc1{0}; inc1 < 9; inc1++){ //scan the array of booleans
+        if (bools[inc1]){ //if the user required for some group
+          inc2++;
+          if (inc2 >= items_with_their_characters[inc1].size()){//verify if the iterator is higher than the number of characters in a group
+            inc2 = 0;
+          }
+          password = password + items_with_their_characters[inc1][inc2]; //password receive the inc2 character of inc1 group
+          if (password.size() == pass_length){ //finish the loop if the size is ok
+            break;
+          }
+          continue;
+        }
       }
     }
     
-    
+    std::shuffle(password.begin(), password.end(), g); //shuffle the password for better security
     return password;
   }
   
