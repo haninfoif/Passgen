@@ -1,6 +1,10 @@
 #ifndef PASS_GEN_HPP
 #define PASS_GEN_HPP
 
+
+extern "C" {
+  #include "zxcvbn.h"
+}
 #include <algorithm>
 #include <cctype>
 #include <cstdlib>
@@ -13,6 +17,9 @@
 #include <stdlib.h> 
 #include <string_view>
 #include <unordered_map>
+
+
+
 
 //== Some default values.
 constexpr size_t default_pass_length{ 7 };
@@ -175,6 +182,32 @@ void validate_arguments(int argc, char* argv[], RunningOptions& run_options) {
   }
   
   std::string generate_password(RunningOptions& run_options) {
+    //count how many groups the user want
+    size_t pass_length = run_options.pass_length;
+  
+    size_t groups_the_user_want = 0;
+    if (run_options.has_lower) ++groups_the_user_want;
+    if (run_options.has_upper) ++groups_the_user_want;
+    if (run_options.has_digits) ++groups_the_user_want;
+    if (run_options.has_logograms) ++groups_the_user_want;
+    if (run_options.has_punctuation) ++groups_the_user_want;
+    if (run_options.has_quotes) ++groups_the_user_want;
+    if (run_options.has_slashes) ++groups_the_user_want;
+    if (run_options.has_math) ++groups_the_user_want;
+    if (run_options.has_braces) ++groups_the_user_want;
+    if (run_options.has_all_groups){
+      groups_the_user_want = 9;
+    }
+  
+    if (pass_length < groups_the_user_want) {
+      pass_length = groups_the_user_want; //if the number of groups is higher than pass_length, increase pass_length
+    }
+
+    if (groups_the_user_want == 0){
+      groups_the_user_want = 1;
+      run_options.has_lower = true;
+      bools[0] = true;
+    }
 
     //random seeds generator to be used as parameter of the shuffle function
     std::random_device rd;
@@ -232,53 +265,32 @@ void validate_arguments(int argc, char* argv[], RunningOptions& run_options) {
     std::shuffle(items_with_their_characters.at(BRACES).begin(), items_with_their_characters.at(BRACES).end(), g);
   }
 } 
-    size_t pass_length = run_options.pass_length;
-  
-    size_t groups_the_user_want = 0;
-    if (run_options.has_lower) ++groups_the_user_want;
-    if (run_options.has_upper) ++groups_the_user_want;
-    if (run_options.has_digits) ++groups_the_user_want;
-    if (run_options.has_logograms) ++groups_the_user_want;
-    if (run_options.has_punctuation) ++groups_the_user_want;
-    if (run_options.has_quotes) ++groups_the_user_want;
-    if (run_options.has_slashes) ++groups_the_user_want;
-    if (run_options.has_math) ++groups_the_user_want;
-    if (run_options.has_braces) ++groups_the_user_want;
-    if (run_options.has_all_groups){
-      groups_the_user_want = 9;
-    }
-  
-    if (pass_length < groups_the_user_want) {
-      pass_length = groups_the_user_want; //if the number of groups is higher than pass_length, increase pass_length
-    }
 
-    size_t inc2{0}; //incrementator that will increment the position the character will be catched in groups to the password
+
     std::string password;
-    for (size_t i = 0; i < pass_length; i++){ //scan all the positions to place characters 
-      if (password.size() == pass_length){ //finish the loop if the size is ok
-        break;
-      }
-      for (size_t inc1{0}; inc1 < 9; inc1++){ //scan the array of booleans
-        if (bools[inc1]){ //if the user required for some group
-          inc2++;
-          if (inc2 >= items_with_their_characters[inc1].size()){//verify if the iterator is higher than the number of characters in a group
-            inc2 = 0;
-          }
-          password = password + items_with_their_characters[inc1][inc2]; //password receive the inc2 character of inc1 group
-          if (password.size() == pass_length){ //finish the loop if the size is ok
-            break;
-          }
-          continue;
+
+std::vector<size_t> index(9, 0); // create a vector with zero's to represent the index of the groups in item_with_their_characters
+while (password.size() < pass_length) { //run this password.size() times
+    for (size_t inc1 = 0; inc1 < 9; inc1++) { //scan the array of booleans 
+        if (bools[inc1]) { //verify if the user request the options (-l, -u...)
+            if (index[inc1] >= items_with_their_characters[inc1].size()) { 
+                index[inc1] = 0; //reset the index if all the characters has been used
+            }
+            
+            password += items_with_their_characters[inc1][index[inc1]]; //write the password with the character index[inc1] of the group inc1
+            index[inc1]++; //increment the index of the group used
+            
+            if (password.size() == pass_length) {
+                break;
+            }
         }
-      }
     }
-    
+}
     std::shuffle(password.begin(), password.end(), g); //shuffle the password for better security
     return password;
   }
   
   std::string password_quality(std::string_view password) {
-    // TODO Add your code here
-    return "Weak";
+    return "weak";
   }
 #endif
