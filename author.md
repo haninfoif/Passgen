@@ -25,6 +25,23 @@ Haniel Lucas Machado Rocha: `hani.lucas70@gmail.com`
 
 Theo Henrique da Silva Borges: `theo123b@gmail.com`
 
+# Member Contribution
+
+## Haniel
+
+* Created `validate_arguments` and performed all the error handling in it.
+* All the items in the `RunningOptions` struct in addition to those that Professor Selan had added.
+* The mappings that identified the groups of characters corresponding to their flags (`flags_with_their_items`), and the characters corresponding to their groups (`items_with_their_characters`). These maps were used constantly throughout the code.
+* Doxygen documentation.
+
+## Theo
+
+* Created `generate_password`.
+* Implemented the external library `zxcvbn`.
+* Created `password_quality` using the resources available in `zxcvbn`.
+
+> It is necessary to say that, even though each one did these parts separately, we talked to each other at all times, cleared up doubts and helped with the logic behind what the other was doing.
+
 # Problems found
 
 Here we are registering some difficulties doing this project.
@@ -51,6 +68,9 @@ One attempted solution was to use `if (++ct > argc || !isdigit(argv[++ct][0]))` 
 
 The solution used is in the code.
 
+#### An error handling that didn't work:
+If the user types something completely random, e.g. `gevfaqtheb`, instead of `usage()` being called, the code generates a password with only `LOWER` (if nothing else is typed).
+
 ## To create the password generator function
 
 I used the `items_with_their_characters` unordered map to organize and make the password generation easier, associating a variable that stores a `std::uint8_t` number. Then, i created a array of booleans to check if the options inputed by the user were true or false.
@@ -76,13 +96,6 @@ That bring me another problem: I was repeating the same characters of one group 
 It took me a long time to understand how to correctly configure the includes and find the correct files in the library to import to the project. 
 Also, the zxcvbn-c library is a c-library as default, not c++. I took a long time to realize that i must change the extensions `.c` to `.cpp`.
 
-
-# Trivia
-
-n sei se vou manter
-
-When I used `all_of` for the first time in the program, suddenly the `graal` project made sense, and I thought it was really cool to see in practice how it worked.
-
 # Grading
 
 <!-- TODO -->
@@ -94,13 +107,13 @@ Preencha os itens que você implementou, indicando qual a nota esperada para cad
 | Interface de acordo com o especificado           |      20      |       20       |
 | Seleciona caracteres dos grupos adequadamente    |      15      |       15       |
 | Apresenta a tela de ajuda quando solicitado      |      5       |       5        |
-| Trata os erros de entrada corretamente           |      12      |       12       |
+| Trata os erros de entrada corretamente           |      12      |       10       |
 | Avalia a qualidade da senha com 5 categorias     |      10      |       10       |
 | Implementa os 9 grupos de caracteres solicitados |      18      |       18       |
 | Utiliza corretamente a aleatoriedade             |      10      |       10       |
 
 # Compiling and Runnig
-In your terminal, stay on the ".../trabalho-03-projeto-passgen-el-th-hani" directory, and use the following commands:
+In your terminal, stay on the "`.../trabalho-03-projeto-passgen-el-th-hani`" directory, and use the following commands:
 
 ## Compiling:
 ```sh
