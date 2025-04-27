@@ -2,15 +2,12 @@
 #define PASS_GEN_HPP
 
 
-extern "C" {
-  #include "zxcvbn.h"
-}
+#include "../lib/zxcvbn.h"
 #include <algorithm>
 #include <cctype>
 #include <cstdlib>
 #include <iostream>
 #include <random>
-#include <sstream>
 #include <stdio.h>
 #include <string>
 #include <string.h>
@@ -51,6 +48,7 @@ enum CharGroup : std::uint8_t { //Chargroup to be the index of the array of bool
     MATH,        //!< < > \* + ! ? =
     BRACES,      //!< } { ] [ ) (
     ALL,         //!< All groups above.
+    STRENGTH     //Show the password strength
   };
 
 
@@ -65,7 +63,8 @@ const std::unordered_map<std::string, CharGroup> flags_with_their_items = { //st
     {"--slashes", SLASHES}, {"-s", SLASHES},
     {"--math", MATH}, {"-m", MATH},
     {"--braces", BRACES}, {"-b", BRACES},
-    {"--all-groups", ALL}, {"-a", ALL}
+    {"--all-groups", ALL}, {"-a", ALL},
+    {"--strength", STRENGTH}, {"-t", STRENGTH}
   };
 
   //creating a dictionary to associate enum itens with the characters they have
@@ -121,6 +120,7 @@ void validate_arguments(int argc, char* argv[], RunningOptions& run_options) {
           case MATH: run_options.has_math = true; break;
           case BRACES: run_options.has_braces = true; break;
           case ALL: run_options.has_all_groups = true; break;
+          case STRENGTH: run_options.show_password_strength = true; break;
         }
       }
   
@@ -291,6 +291,33 @@ while (password.size() < pass_length) { //run this password.size() times
   }
   
   std::string password_quality(std::string_view password) {
-    return "weak";
-  }
+    const char* password_cstr = password.data();
+    ZxcvbnInit(); //init the library
+    auto entropy{ZxcvbnMatch(password.data(), nullptr, nullptr)}; 
+    //entropy is the calculus that the library do to determines the strength of the password
+
+    //specifications of password strength as mentioned in author.md
+    if (entropy <= 10){
+      return "Very Weak";
+    }
+    else if (10 < entropy && entropy < 25){
+      return "Weak";
+    }
+    else if (25 <= entropy && entropy < 45){
+      return "Medium";
+    }
+    else if (45 <= entropy && entropy < 65){
+      return "Strong";
+    }
+    else if (65 <= entropy && entropy < 80){
+      return "Very Strong";
+    }
+    else if (entropy >= 80){
+      return "Excelent";
+    }
+    else{
+      return "Can't Calclate the strength";
+    }
+    
+}
 #endif

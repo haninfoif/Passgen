@@ -15,6 +15,7 @@ int main(int argc, char* argv[]) {
   // (3) Show password quality if requested.
   if (run_options.show_password_strength) {
     std::cout << ">>> Password strength: " << password_quality(password) << "\n\n";
+    std::cout << ">>> Password entropy: " << ZxcvbnMatch(password.data(), nullptr, nullptr) << "\n\n";
   }
   return EXIT_SUCCESS;
 }
